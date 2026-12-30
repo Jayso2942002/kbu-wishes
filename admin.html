@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>New Year Wishes 2027</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Myanmar:wght@400;700&family=Noto+Sans+Thai:wght@400;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/style.css">
+<style>
+  .card.off{filter:grayscale(1);opacity:.75}
+  .state{display:block;font-weight:700}
+  .toggle{margin:8px 6px 0 0;padding:6px 14px;font-size:13px;background:var(--kbu);color:#fff}
+  .del{margin-top:8px;padding:6px 14px;font-size:13px;background:#eee;color:#222}
+  #logout{position:fixed;z-index:3;top:12px;right:12px;padding:8px 16px;font-size:14px}
+  body.list{overflow:auto}
+  body.list #sky{position:relative;display:flex;flex-wrap:wrap;gap:16px;justify-content:center;padding:8px 12px 110px}
+  body.list .card{position:relative;top:auto;left:auto!important;animation:none}
+</style>
+</head>
+<body class="list">
+<canvas id="fx" aria-hidden="true"></canvas>
+<svg id="city" aria-hidden="true"></svg>
+<header>
+  <h1>Admin: all wishes</h1>
+  <p id="count">Loading...</p>
+</header>
+<main id="sky"></main>
+<div id="note" role="status"></div>
+<button id="write">Show flying cards</button>
+<button id="logout">Log out</button>
+<script>
+const $ = id => document.getElementById(id);
+let wishes = [], shown = "";
+
+function draw(){
+  const list = document.body.classList.contains("list");
+  const items = list ? wishes : wishes.slice(0, 20);
+  const key = list + items.map(w => w.id + ":" + w.visible).join();
+  if(key === shown) return;
+  shown = key;
+  $("sky").replaceChildren(...items.map((w, i) => {
+    const card = document.createElement("div"), who = document.createElement("div"),
+          text = document.createElement("p"), del = document.createElement("button");
+    const time = 18 + Math.random() * 12;
+    card.className = "card" + (w.visible ? "" : " off");
+    const state = document.createElement("small"), toggle = document.createElement("button");
+    state.className = "state";
+    state.textContent = w.visible ? "Visible to everyone" : "Hidden";
+    toggle.className = "toggle";
+    toggle.textContent = w.visible ? "Hide" : "Show";
+    toggle.onclick = async () => {
+      const res = await fetch("/api/wishes/" + w.id, {method:"PATCH", headers:{"Content-Type":"application/json"},
+        body:JSON.stringify({visible:!w.visible})});
+      if(res.ok) load(); else $("note").textContent = "Could not change it.";
+    };
+    who.className = "who";
+    who.textContent = "Wish " + w.id;
+    text.textContent = w.message;      // textContent keeps typed HTML from running
+    del.className = "del";
+    del.textContent = "Delete";
+    del.onclick = async () => {
+      if(!confirm("Delete this wish for good?")) return;
+      const res = await fetch("/api/wishes/" + w.id, {method:"DELETE"});
+      if(res.ok) load(); else $("note").textContent = "Could not delete.";
+    };
+    card.append(who, text, state, toggle, del);
+    card.style.left = `calc(${(i * 37) % 100}% - ${(i * 37) % 100 / 100} * min(230px, 62vw))`;
+    card.style.animationDuration = time + "s";
+    card.style.animationDelay = -(i / items.length) * time + "s";
+    return card;
+  }));
+}
+
+async function load(){
+  try{
+    const res = await fetch("/api/wishes");
+    if(res.status === 401) return location.assign("/login");
+    if(!res.ok) throw new Error(res.status);
+    wishes = await res.json();
+    $("count").textContent = wishes.length + " wishes, " + wishes.filter(w => w.visible).length + " visible";
+    $("note").textContent = "";
+    draw();
+  }catch(e){ $("note").textContent = "Could not load wishes."; }
+}
+$("write").onclick = () => {
+  $("write").textContent = document.body.classList.toggle("list") ? "Show flying cards" : "Show as list";
+  draw();
+};
+$("logout").onclick = async () => { await fetch("/api/logout", {method:"POST"}); location.assign("/login"); };
+load();
+setInterval(load, 15000);
+</script>
+<script src="/background.js"></script>
+</body>
+</html>

@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>New Year Wishes 2027</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Myanmar:wght@400;700&family=Noto+Sans+Thai:wght@400;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<canvas id="fx" aria-hidden="true"></canvas>
+<svg id="city" aria-hidden="true"></svg>
+<header>
+  <img class="logo" src="/logo.jpg" alt="Kasem Bundit University logo">
+  <h1>Happy New Year 2027 🎆</h1>
+  <p>Send a wish, a thank-you or a goal. Others can see it after the admin approves it.</p>
+</header>
+<main id="sky"></main>
+<div id="note" role="status"></div>
+<button id="write">✍️ Write a wish</button>
+<footer>A student project, not an official university website</footer>
+<dialog id="box">
+  <form id="form">
+    <h2>Your anonymous wish</h2>
+    <textarea id="msg" maxlength="300" required placeholder="In 2027, I wish..."></textarea>
+    <small>Max 300 characters. No name needed.</small>
+    <div class="row">
+      <button type="button" class="plain" id="cancel">Cancel</button>
+      <button type="submit" id="send">Send</button>
+    </div>
+  </form>
+</dialog>
+<script>
+const $ = id => document.getElementById(id);
+function note(text){ $("note").textContent = text; setTimeout(() => $("note").textContent = "", 5000); }
+// this browser remembers its own wishes, so the sender can see them straight away
+function mine(list){
+  try{
+    if(list) localStorage.setItem("myWishes", JSON.stringify(list));
+    return JSON.parse(localStorage.getItem("myWishes")) || [];
+  }catch(e){ return []; }
+}
+let shared = [], sent = mine(), shown = "";
+
+function draw(){
+  const open = new Set(shared.map(w => w.id));
+  const own = sent.slice(0, 5).map(w => ({...w, waiting:!open.has(w.id), own:true}));
+  const ownIds = new Set(own.map(w => w.id));
+  const items = [...own, ...shared.filter(w => !ownIds.has(w.id))].slice(0, 20);
+  const key = JSON.stringify(items);
+  if(key === shown) return;
+  shown = key;
+  $("sky").replaceChildren(...items.map((w, i) => {
+    const card = document.createElement("div"), who = document.createElement("div"), text = document.createElement("p");
+    const time = 18 + Math.random() * 12;
+    card.className = "card";
+    who.className = "who";
+    who.textContent = "Wish " + w.id;
+    text.textContent = w.message;      // textContent keeps typed HTML from running
+    card.append(who, text);
+    if(w.own){
+      const tag = document.createElement("small");
+      tag.textContent = w.waiting ? "Your wish (only you see it now)" : "Your wish";
+      card.append(tag);
+    }
+    card.style.left = `calc(${(i * 37) % 100}% - ${(i * 37) % 100 / 100} * min(230px, 62vw))`;
+    card.style.animationDuration = time + "s";
+    card.style.animationDelay = -(i / items.length) * time + "s";
+    return card;
+  }));
+}
+
+async function load(){
+  try{
+    const res = await fetch("/api/public");
+    if(res.ok) shared = await res.json();
+  }catch(e){}
+  draw();
+}
+load();
+setInterval(load, 15000);
+
+$("write").onclick = () => $("box").showModal();
+$("cancel").onclick = () => $("box").close();
+$("form").onsubmit = async e => {
+  e.preventDefault();
+  const message = $("msg").value.trim();
+  if(!message) return;
+  $("send").disabled = true;
+  try{
+    const res = await fetch("/api/wishes", {method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify({message})});
+    if(!res.ok) throw new Error(res.status);
+    const {id} = await res.json();
+    sent = [{id, message}, ...sent].slice(0, 5);
+    mine(sent);
+    draw();
+    $("form").reset();
+    note("Your wish was sent ✨");
+  }catch(err){ note("Could not send. Please try again."); }
+  $("box").close();
+  $("send").disabled = false;
+};
+</script>
+<script src="/background.js"></script>
+</body>
+</html>

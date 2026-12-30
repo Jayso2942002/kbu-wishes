@@ -1,0 +1,60 @@
+*{box-sizing:border-box;margin:0;padding:0}
+  body{min-height:100vh;min-height:100dvh;overflow:hidden;font-family:system-ui,"Noto Sans Thai","Noto Sans Myanmar",sans-serif;
+    background:linear-gradient(#070b24,#1d1650 60%,#4a2160) fixed;color:#fff}
+  #fx,#city{position:fixed;left:0;width:100%;pointer-events:none}
+  #fx{top:0;height:100%}
+  #city{bottom:0;height:28vh}
+  header{position:relative;z-index:2;text-align:center;padding:24px 16px 32px;pointer-events:none;background:linear-gradient(#070b24 75%,transparent)}
+  h1{font-size:clamp(26px,6vw,48px);color:#ffd873}
+  header p{opacity:.8;margin-top:6px}
+  #sky{position:fixed;inset:0;overflow:hidden}
+  .card{position:absolute;top:100%;width:min(220px,60vw);padding:16px;border-radius:14px;
+    background:#fffaf0;color:#222;overflow-wrap:anywhere;white-space:pre-wrap;
+    box-shadow:0 10px 30px #0006;animation:fly linear infinite}
+  .card:hover{animation-play-state:paused;z-index:1}
+  @keyframes fly{
+    0%{transform:translate(0,0) rotate(-4deg)}
+    50%{transform:translate(30px,calc(-50vh - 50%)) rotate(4deg)}
+    100%{transform:translate(0,calc(-100vh - 100%)) rotate(-4deg)}
+  }
+  #write{position:fixed;z-index:3;bottom:24px;left:50%;transform:translateX(-50%);white-space:nowrap}
+  button{border:0;border-radius:999px;padding:14px 24px;font-family:inherit;font-size:16px;font-weight:600;cursor:pointer;background:#ffd873;color:#222}
+  button.plain{background:#eee}
+  html[lang="my"] body{line-height:1.8}
+  html[lang="my"] h1{font-size:clamp(22px,5vw,40px);line-height:1.7}
+  .card{line-height:1.8}
+  dialog{margin:auto;width:min(420px,92vw);border:0;border-radius:16px;padding:20px}
+  dialog::backdrop{background:#000a}
+  textarea{width:100%;height:130px;margin:12px 0 4px;padding:12px;font-family:inherit;font-size:16px;border:1px solid #ccc;border-radius:10px;resize:none}
+  .row{display:flex;gap:8px;justify-content:flex-end;margin-top:12px}
+  small{color:#666}
+  #note{position:fixed;z-index:4;bottom:96px;left:16px;right:16px;text-align:center}
+  #note:not(:empty){background:#000c;padding:10px;border-radius:10px}
+  @media (prefers-reduced-motion:reduce){
+    body{overflow:auto}
+    #sky{position:relative;display:flex;flex-wrap:wrap;gap:12px;justify-content:center;padding:0 16px 100px}
+    .card{position:relative;top:auto;left:auto!important;animation:none}
+  }
+  /* fancy cards */
+  .card{width:min(230px,62vw);padding:0 16px 18px;border:2px solid #d9a93a;border-radius:18px;text-align:center;
+    background:linear-gradient(160deg,#fffdf5,#ffedc2);color:#3b2410;
+    box-shadow:0 0 0 4px #fff6d8,0 0 26px #ffcf5a99,0 14px 30px #0007}
+  .card::before{content:"";position:absolute;inset:5px;border:1px dashed #d9a93a99;border-radius:12px;pointer-events:none}
+  .who{display:inline-block;margin:0 0 10px;padding:4px 18px;border-radius:0 0 14px 14px;
+    background:linear-gradient(135deg,#b3122e,#6e0b2a);color:#ffe08a;font-weight:700;font-size:15px;box-shadow:0 3px 8px #0004}
+  .card p::before{content:"✦ ✧ ✦";display:block;color:#d29a1f;font-size:12px;letter-spacing:4px;margin-bottom:4px}
+  .card:nth-child(3n+2) .who{background:linear-gradient(135deg,#1c4fa8,#2a1a6e)}
+  .card:nth-child(3n) .who{background:linear-gradient(135deg,#0f7a5c,#0b4a4a)}
+  /* Kasem Bundit campus theme */
+  :root{--kbu:#f84112}
+  body{background:linear-gradient(#0b1236,#1d1a55 60%,#6b2340) fixed}
+  header{background:linear-gradient(#0b1236 70%,transparent)}
+  .logo{width:72px;height:72px;border-radius:14px;box-shadow:0 4px 14px #0007;margin-bottom:8px}
+  h1{color:#fff;text-shadow:0 0 18px #f84112,0 2px 6px #000a}
+  #write,#send,nav button[aria-pressed="true"]{background:var(--kbu);color:#fff}
+  #write{box-shadow:0 0 0 3px #fff,0 8px 24px #0008}
+  .card{border-color:var(--kbu);background:linear-gradient(160deg,#fff,#fff0e8);box-shadow:0 0 0 4px #fff,0 0 24px #f8411288,0 14px 30px #0007}
+  .card::before{border-color:#f8411266}
+  .card .who,.card:nth-child(n) .who{background:var(--kbu);color:#fff}
+  .card p::before{color:var(--kbu)}
+  footer{position:fixed;z-index:2;bottom:0;left:0;right:0;padding:3px;text-align:center;font-size:12px;background:#0b1236cc}
