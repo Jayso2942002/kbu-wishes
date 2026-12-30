@@ -58,3 +58,4 @@
   .card .who,.card:nth-child(n) .who{background:var(--kbu);color:#fff}
   .card p::before{color:var(--kbu)}
   footer{position:fixed;z-index:2;bottom:0;left:0;right:0;padding:3px;text-align:center;font-size:12px;background:#0b1236cc}
+    .card{width:min(180px,45vw);font-size:14px}

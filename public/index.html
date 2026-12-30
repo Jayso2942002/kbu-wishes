@@ -46,7 +46,7 @@ function draw(){
   const open = new Set(shared.map(w => w.id));
   const own = sent.slice(0, 5).map(w => ({...w, waiting:!open.has(w.id), own:true}));
   const ownIds = new Set(own.map(w => w.id));
-  const items = [...own, ...shared.filter(w => !ownIds.has(w.id))].slice(0, 20);
+  const items = shared.slice(0, 100);
   const key = JSON.stringify(items);
   if(key === shown) return;
   shown = key;
@@ -63,7 +63,7 @@ function draw(){
       tag.textContent = w.waiting ? "Your wish (only you see it now)" : "Your wish";
       card.append(tag);
     }
-    card.style.left = `calc(${(i * 37) % 100}% - ${(i * 37) % 100 / 100} * min(230px, 62vw))`;
+    card.style.left = `calc(${(i * 37) % 100}% - ${(i * 37) % 100 / 100} * min(180px, 45vw))`;
     card.style.animationDuration = time + "s";
     card.style.animationDelay = -(i / items.length) * time + "s";
     return card;
